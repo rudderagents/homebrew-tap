@@ -1,37 +1,71 @@
 # typed: true
 # frozen_string_literal: true
 
+# Formula for the public tap repo rudderagents/homebrew-tap (Formula/rudder.rb); see README「发布 rudder」.
+# Split of roles: the cask (rudder-cask.rb, Casks/rudder.rb) installs the Mac app; this formula is the
+# command-line daemon for Linux (x64 / arm64) and for terminal-only Mac installs.
+# Fill in version and both sha256 values from `rudderd/scripts/build-release.sh` for every release.
+# The sha256 values below are not final: replace them with the hashes of the notarized
+# release tarballs. Do not ship hashes of local unnotarized builds.
+# Daemon, launcher, and protocol are open source (Apache-2.0) in the public source repo
+# rudderagents/rudder. First-party release assets still attach to this tap
+# (tag rudder-v<version>): users get the notarized binaries, and homebrew-core only accepts
+# formulae built from source. Users install with `brew install rudderagents/tap/rudder`.
 class Rudder < Formula
-  desc "Pair your iPhone with the coding agents on this Mac"
-  homepage "https://github.com/rudderagents/homebrew-tap"
-  version "1.0.0"
-
-  depends_on :macos
+  desc "Computer side of Rudder for Linux and the terminal"
+  homepage "https://rudderagents.com/"
+  version "1.1.0"
 
   # Release assets must be publicly downloadable: attach them to a release on this public tap
   # (tag rudder-v<version>). Keep them here even when the source repo is also public, so
   # `brew install` does not require compiling from source.
-  if Hardware::CPU.arm?
-    url "https://github.com/rudderagents/homebrew-tap/releases/download/rudder-v#{version}/rudder-#{version}-darwin-arm64.tar.gz"
-    sha256 "165338e5537ed3a80d44a22fca600a70b7720377300c0ef112831414a770f6a8"
-  else
-    url "https://github.com/rudderagents/homebrew-tap/releases/download/rudder-v#{version}/rudder-#{version}-darwin-x64.tar.gz"
-    sha256 "cfeab0592a6154663846ab6eadeba514253e20fd772e6ad9e09fb642b481eb68"
+  on_macos do
+    on_arm do
+      url "https://github.com/rudderagents/homebrew-tap/releases/download/rudder-v#{version}/rudder-#{version}-darwin-arm64.tar.gz"
+      sha256 "611ad4feaf9612956ba7571fb8e6a8ab32ded8eee40f20d87a5ac726017e5c3e"
+    end
+    on_intel do
+      url "https://github.com/rudderagents/homebrew-tap/releases/download/rudder-v#{version}/rudder-#{version}-darwin-x64.tar.gz"
+      sha256 "82639539734acd85423b0882540845b88248cfdd89da388bacff58b3b4ba9ba5"
+    end
+  end
+
+  on_linux do
+    on_arm do
+      url "https://github.com/rudderagents/homebrew-tap/releases/download/rudder-v#{version}/rudder-#{version}-linux-arm64.tar.gz"
+      sha256 "a9c53092d08ea80d63029ae82c3a8471fc23b7155dd2fb38e646cc4f44f710e6"
+    end
+    on_intel do
+      url "https://github.com/rudderagents/homebrew-tap/releases/download/rudder-v#{version}/rudder-#{version}-linux-x64.tar.gz"
+      sha256 "9f88f217a598512c6b7dd3d2281e75aa914bc14b6462c821629401c4d0740cf4"
+    end
   end
 
   def install
-    bin.install "rudder"
+    # bin/rudder is the launcher; it finds this seed runtime at ../libexec/rudder-runtime relative to its real path and
+    # prefers a newer runtime that rudderd has staged under RUDDER_HOME. Keep both under the same prefix.
+    bin.install "bin/rudder"
+    libexec.install "libexec/rudder-runtime", "libexec/rudder-runtime.version"
     prefix.install "THIRD_PARTY_NOTICES"
   end
 
   def caveats
-    <<~EOS
+    text = <<~EOS
       Run `rudder` to start it; it shows a QR code to scan with the Rudder app.
-      `rudder install` keeps it running in the background and starts it at login.
     EOS
+    if OS.mac?
+      text += <<~EOS
+        `rudder install` keeps it running in the background and starts it at login.
+        On a Mac, the Rudder app (brew install --cask rudderagents/tap/rudder) includes this daemon and can take over this install.
+      EOS
+    end
+    text
   end
 
   test do
+    # Through the launcher, which hands the call to the seed runtime (or a newer one in RUDDER_HOME).
     assert_match "rudder #{version}", shell_output("#{bin}/rudder --version")
+    assert_match "rudder #{version}", shell_output("#{libexec}/rudder-runtime --version")
+    assert_equal version.to_s, (libexec/"rudder-runtime.version").read.strip
   end
 end
