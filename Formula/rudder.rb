@@ -14,7 +14,7 @@
 class Rudder < Formula
   desc "Computer side of Rudder for Linux and the terminal"
   homepage "https://rudderagents.com/"
-  version "1.1.1"
+  version "1.1.2"
 
   # Release assets must be publicly downloadable: attach them to a release on this public tap
   # (tag rudder-v<version>). Keep them here even when the source repo is also public, so
@@ -22,22 +22,22 @@ class Rudder < Formula
   on_macos do
     on_arm do
       url "https://github.com/rudderagents/homebrew-tap/releases/download/rudder-v#{version}/rudder-#{version}-darwin-arm64.tar.gz"
-      sha256 "c2bd4c4383ce4f8a482077a0cac7b4f840a2e297dab8b33f2aa42bae871b9cc7"
+      sha256 "2f35251ae195c009b9c9298aee0f6c8b9b479b96ae6bf8e816a9f55972195647"
     end
     on_intel do
       url "https://github.com/rudderagents/homebrew-tap/releases/download/rudder-v#{version}/rudder-#{version}-darwin-x64.tar.gz"
-      sha256 "473804cf8988e74db5d88e7cc2dc3d443a03a53ca73f3b84d896cdfb6b412832"
+      sha256 "6239767d2c0a9ffdecaaef37d1b5b84cbd630df25a6ba69fc036a740a520657a"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/rudderagents/homebrew-tap/releases/download/rudder-v#{version}/rudder-#{version}-linux-arm64.tar.gz"
-      sha256 "73fe133a3902ab1a36a18ad710f7825805d70318b149c3ea474d8d87ed20208a"
+      sha256 "36e6aa18fa09d56dc65219f3d8d4135ecff01666211d20e0d9a9e1d0db2479ba"
     end
     on_intel do
       url "https://github.com/rudderagents/homebrew-tap/releases/download/rudder-v#{version}/rudder-#{version}-linux-x64.tar.gz"
-      sha256 "b470f8561b59aa76209d9b03cfb74050d85fb5bf5daf2563978cd1d66387709d"
+      sha256 "be5f99ada1ec916f406fad4f203a06152e24e894968be2400f0a37e261eab5f8"
     end
   end
 
