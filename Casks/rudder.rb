@@ -6,8 +6,8 @@
 # `binary` stanza (it would clash with the formula's bin/rudder). The formula in rudder.rb is for
 # Linux and for terminal-only installs. Users install with `brew install --cask rudderagents/tap/rudder`.
 cask "rudder" do
-  version "1.0.5"
-  sha256 "27e4531dd8e36a6b8b839454b5b3c3e788e10ecc8a2f485aca2b808f8cbbf1e4"
+  version "1.0.6,36"
+  sha256 "3e03d64422af2c137430ad21796f2e2ff9615491e1bb629884a35dd0067c00c7"
 
   url "https://rudderagents.com/mac/Rudder-#{version}-35-mac.dmg"
   name "Rudder"
